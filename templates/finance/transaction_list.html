@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Movimientos{% endblock %}
+{% block heading %}Movimientos{% endblock %}
+{% block content %}
+<nav class="month-nav">
+  <a href="{{ prev_url }}" class="button circle transparent" aria-label="Mes anterior"><i>chevron_left</i></a>
+  <h6 class="max center-align">{{ month.label }}</h6>
+  <a href="{{ next_url }}" class="button circle transparent" aria-label="Mes siguiente"><i>chevron_right</i></a>
+</nav>
+
+<div class="grid summary">
+  <article class="s6 income-container">
+    <div class="small-text">Ingresos</div>
+    <div class="bold">{{ totals.income|gs }}</div>
+  </article>
+  <article class="s6 expense-container">
+    <div class="small-text">Gastos</div>
+    <div class="bold">{{ totals.expense|gs }}</div>
+  </article>
+  <article class="s12 surface-container-high balance">
+    <div class="small-text">Balance</div>
+    <div class="bold{% if totals.balance < 0 %} error-text{% endif %}">{{ totals.balance|gs }}</div>
+  </article>
+</div>
+
+<nav class="filter-bar">
+  <button class="chip{% if active_filters %} fill{% endif %}" data-open-dialog="filter-dialog">
+    <i>filter_list</i>
+    <span>Filtros{% if active_filters %} ({{ active_filters }}){% endif %}</span>
+  </button>
+  {% if active_filters %}
+    <a class="chip" href="?month={{ month }}"><i>close</i><span>Quitar filtros</span></a>
+  {% endif %}
+  <span class="max"></span>
+  <span class="small-text">{{ totals.count }} movimiento{{ totals.count|pluralize }}</span>
+</nav>
+
+{% regroup transactions by date as days %}
+{% for day in days %}
+  <h6 class="small day-header">{{ day.grouper|date:"l j \d\e F" }}</h6>
+  <ul class="list border tx-list">
+    {% for tx in day.list %}
+      <li>
+        <a href="{% url 'finance:transaction_update' tx.pk %}?next={{ current_url|urlencode }}">
+          <span class="avatar {{ tx.kind }}" title="{{ tx.person }}">{{ tx.person|initial }}</span>
+          <div class="max truncate">
+            <div class="bold truncate">{{ tx.category }}</div>
+            <div class="small-text truncate">{{ tx.detail|default:tx.person }}</div>
+          </div>
+          <div class="right-align">
+            <div class="bold amount {{ tx.kind }}">{% if tx.kind == 'expense' %}−{% else %}+{% endif %}{{ tx.amount_pyg|gs }}</div>
+            {% if tx.currency != 'PYG' %}<div class="small-text">{{ tx.amount|money:tx.currency }}</div>{% endif %}
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% empty %}
+  <div class="empty-state center-align">
+    <i class="extra">receipt_long</i>
+    <h6>Sin movimientos en {{ month.label|lower }}</h6>
+    <p>Tocá <b>+</b> para cargar el primero.</p>
+  </div>
+{% endfor %}
+
+<dialog id="filter-dialog" class="bottom">
+  <h5>Filtros</h5>
+  <form method="get">
+    <input type="hidden" name="month" value="{{ month }}">
+    {% include "partials/field.html" with field=filter_form.person %}
+    {% include "partials/field.html" with field=filter_form.kind %}
+    {% include "partials/field.html" with field=filter_form.category %}
+    <nav class="right-align">
+      <button type="button" class="transparent" data-close-dialog>Cancelar</button>
+      <button>Aplicar</button>
+    </nav>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block fab %}
+<a href="{% url 'finance:transaction_create' %}?next={{ current_url|urlencode }}" class="button square round extra primary app-fab s" aria-label="Nuevo movimiento"><i>add</i></a>
+{% endblock %}

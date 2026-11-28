@@ -1,0 +1,192 @@
+/* App-specific styles on top of BeerCSS (Material Design 3). Mobile-first. */
+
+:root {
+  --income: #1b6c3a;
+  --income-container: #c8f0cf;
+  --on-income-container: #00210c;
+  --expense: var(--error);
+  --expense-container: var(--error-container);
+  --on-expense-container: var(--on-error-container);
+}
+
+body.dark {
+  --income: #8fd8a0;
+  --income-container: #0d5229;
+  --on-income-container: #c8f0cf;
+}
+
+/* Leave room for the bottom bar and the FAB on phones. */
+main.responsive {
+  padding-block-end: 6rem;
+}
+
+.app-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  background-color: var(--surface);
+}
+
+.app-fab {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: calc(5rem + env(safe-area-inset-bottom) + 1rem);
+  z-index: 11;
+  box-shadow: var(--elevate2);
+}
+
+.app-snackbar {
+  inset-block-end: calc(5rem + env(safe-area-inset-bottom) + 1rem);
+}
+
+@media (min-width: 601px) {
+  main.responsive {
+    padding-block-end: 2rem;
+  }
+  .app-snackbar {
+    inset-block-end: 1rem;
+  }
+}
+
+/* Avatars (person initials). */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: 50%;
+  font-weight: 500;
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+.avatar.income {
+  background-color: var(--income-container);
+  color: var(--on-income-container);
+}
+.avatar.expense {
+  background-color: var(--expense-container);
+  color: var(--on-expense-container);
+}
+.app-bar .avatar {
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: 0.875rem;
+}
+
+.amount.income {
+  color: var(--income);
+}
+.amount.expense {
+  color: var(--expense);
+}
+.income-container {
+  background-color: var(--income-container);
+  color: var(--on-income-container);
+}
+.expense-container {
+  background-color: var(--expense-container);
+  color: var(--on-expense-container);
+}
+
+/* Record list. */
+.month-nav {
+  margin-block: 0.5rem;
+}
+.summary > article {
+  margin: 0;
+  padding: 0.75rem;
+  min-inline-size: 0;
+}
+.summary .bold {
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.summary > .balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.filter-bar {
+  margin-block: 1rem 0.5rem;
+}
+.day-header {
+  margin-block: 1.25rem 0.25rem;
+  color: var(--on-surface-variant);
+}
+.day-header::first-letter {
+  text-transform: uppercase;
+}
+.tx-list {
+  border-radius: 1rem;
+  background-color: var(--surface-container-low);
+  overflow: hidden;
+}
+.tx-list .right-align {
+  white-space: nowrap;
+}
+.empty-state {
+  padding-block: 4rem;
+  color: var(--on-surface-variant);
+}
+
+/* Record form. */
+.tx-form {
+  max-inline-size: 40rem;
+  margin-inline: auto;
+}
+.kind-toggle {
+  margin-block: 1rem 1.5rem;
+}
+.kind-toggle input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.kind-toggle label.button {
+  block-size: 3rem;
+}
+nav.group.connected.kind-toggle > label.button[data-kind="income"].active {
+  background-color: var(--income-container);
+  color: var(--on-income-container);
+}
+nav.group.connected.kind-toggle > label.button[data-kind="expense"].active {
+  background-color: var(--expense-container);
+  color: var(--on-expense-container);
+}
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-block-start: 1.5rem;
+}
+.form-actions button {
+  block-size: 3.5rem;
+}
+.form-actions > button.max {
+  flex: 1;
+}
+
+.tx-form .field {
+  margin-block: 0 1.25rem;
+}
+.tx-form .grid {
+  margin-block: 0;
+}
+.tx-form .grid > * > .field {
+  margin-block-end: 1.25rem;
+}
+
+/* Login. */
+.login form > .field {
+  margin-block: 0 1.25rem;
+}
+.login {
+  max-inline-size: 24rem;
+  margin: 10vh auto 0;
+}
+.login > .center-align > i {
+  font-size: 3.5rem;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}{% if object %}Editar movimiento{% else %}Nuevo movimiento{% endif %}{% endblock %}
+{% block app_bar_leading %}
+  {% url 'finance:transaction_list' as list_url %}
+  <a href="{{ next_url|default:list_url }}" class="button circle transparent" aria-label="Volver"><i>arrow_back</i></a>
+{% endblock %}
+{% block heading %}{% if object %}Editar movimiento{% else %}Nuevo movimiento{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="tx-form" novalidate>
+  {% csrf_token %}
+  {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+  {% for error in form.non_field_errors %}
+    <article class="error-container round"><i>error</i> {{ error }}</article>
+  {% endfor %}
+
+  <nav class="group connected kind-toggle" role="radiogroup" aria-label="Tipo">
+    {% for radio in form.kind %}
+      <label class="button max{% if radio.data.selected %} active{% endif %}" data-kind="{{ radio.data.value }}">
+        {{ radio.tag }}
+        <i>{% if radio.data.value == 'income' %}trending_up{% else %}trending_down{% endif %}</i>
+        <span>{{ radio.choice_label }}</span>
+      </label>
+    {% endfor %}
+  </nav>
+  {% if form.kind.errors %}<p class="error-text">{{ form.kind.errors.0 }}</p>{% endif %}
+
+  <div class="grid">
+    <div class="s8 m8 l8">{% include "partials/field.html" with field=form.amount %}</div>
+    <div class="s4 m4 l4">{% include "partials/field.html" with field=form.currency %}</div>
+  </div>
+
+  <div id="rate-field"{% if form.currency.value == 'PYG' or not form.currency.value %} hidden{% endif %}>
+    {% include "partials/field.html" with field=form.exchange_rate help_id="rate-preview" %}
+  </div>
+
+  {% include "partials/field.html" with field=form.category %}
+  {% include "partials/field.html" with field=form.date icon="event" %}
+  {% include "partials/field.html" with field=form.person icon="person" %}
+  {% include "partials/field.html" with field=form.detail icon="notes" %}
+
+  <div class="form-actions">
+    {% if object %}
+      <button type="button" class="border error-text" data-open-dialog="delete-dialog"><i>delete</i><span>Eliminar</span></button>
+    {% else %}
+      <button type="submit" name="save_another" class="border"><span>Guardar y nuevo</span></button>
+    {% endif %}
+    <button type="submit" class="max"><i>check</i><span>Guardar</span></button>
+  </div>
+</form>
+
+{% if object %}
+<dialog id="delete-dialog" class="bottom">
+  <h5>¿Eliminar movimiento?</h5>
+  <p>{{ object.category }} · {{ object.amount|money:object.currency }} · {{ object.date|date:"SHORT_DATE_FORMAT" }}</p>
+  <nav class="right-align">
+    <button type="button" class="transparent" data-close-dialog>Cancelar</button>
+    <form method="post" action="{% url 'finance:transaction_delete' object.pk %}">
+      {% csrf_token %}
+      <button class="error">Eliminar</button>
+    </form>
+  </nav>
+</dialog>
+{% endif %}
+{{ last_rates|json_script:"last-rates" }}
+{% endblock %}

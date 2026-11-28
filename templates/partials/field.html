@@ -1,0 +1,12 @@
+{# Material outlined text field. Usage: {% include "partials/field.html" with field=form.x %} #}
+<div class="field label border{% if field.field.widget.input_type == 'select' %} suffix{% endif %}{% if icon %} prefix{% endif %}{% if field.errors %} invalid{% endif %}">
+  {% if icon %}<i>{{ icon }}</i>{% endif %}
+  {{ field }}
+  <label for="{{ field.id_for_label }}"{% if field.field.widget.input_type == 'date' %} class="active"{% endif %}>{{ field.label }}</label>
+  {% if field.field.widget.input_type == 'select' %}<i>arrow_drop_down</i>{% endif %}
+  {% if field.errors %}
+    <output class="invalid">{{ field.errors.0 }}</output>
+  {% elif help or field.help_text %}
+    <output{% if help_id %} id="{{ help_id }}"{% endif %}>{{ help|default:field.help_text }}</output>
+  {% endif %}
+</div>

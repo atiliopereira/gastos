@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Categorías{% endblock %}
+{% block heading %}Categorías{% endblock %}
+{% block content %}
+<div class="empty-state center-align">
+  <i class="extra">category</i>
+  <h6>Próximamente</h6>
+  <p>Por ahora las categorías se administran desde <a class="link" href="{% url 'admin:finance_category_changelist' %}">el panel de administración</a>.</p>
+</div>
+{% endblock %}

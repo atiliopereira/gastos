@@ -1,0 +1,63 @@
+{% load static money %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6750a4">
+  <meta name="google" content="notranslate">
+  <title>{% block title %}Gastos{% endblock %} · Gastos</title>
+  <link href="{% static 'vendor/beercss/beer.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  <script type="module" src="{% static 'vendor/beercss/beer.min.js' %}"></script>
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <script>if (matchMedia("(prefers-color-scheme: dark)").matches) document.body.classList.add("dark");</script>
+  {% if user.is_authenticated %}
+    {% with current=request.resolver_match.url_name %}
+    {# Navigation rail: tablets and desktop #}
+    <nav class="left m l">
+      <header>
+        <a href="{% url 'finance:transaction_create' %}" class="button square round extra primary" aria-label="Nuevo movimiento"><i>add</i></a>
+      </header>
+      <a href="{% url 'finance:home' %}" class="{% if current == 'home' %}active{% endif %}"><i>space_dashboard</i><span>Inicio</span></a>
+      <a href="{% url 'finance:transaction_list' %}" class="{% if current == 'transaction_list' %}active{% endif %}"><i>receipt_long</i><span>Movimientos</span></a>
+      <a href="{% url 'finance:category_list' %}" class="{% if current == 'category_list' %}active{% endif %}"><i>category</i><span>Categorías</span></a>
+    </nav>
+    {# Bottom navigation bar: phones #}
+    <nav class="bottom s">
+      <a href="{% url 'finance:home' %}" class="{% if current == 'home' %}active{% endif %}"><i>space_dashboard</i><span>Inicio</span></a>
+      <a href="{% url 'finance:transaction_list' %}" class="{% if current == 'transaction_list' %}active{% endif %}"><i>receipt_long</i><span>Movimientos</span></a>
+      <a href="{% url 'finance:category_list' %}" class="{% if current == 'category_list' %}active{% endif %}"><i>category</i><span>Categorías</span></a>
+    </nav>
+    {% endwith %}
+    {# Top app bar #}
+    <header class="app-bar">
+      <nav>
+        {% block app_bar_leading %}{% endblock %}
+        <h6 class="max">{% block heading %}Gastos{% endblock %}</h6>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="circle transparent" title="Salir ({{ user }})" aria-label="Salir">
+            <span class="avatar">{{ user|initial }}</span>
+          </button>
+        </form>
+      </nav>
+    </header>
+  {% endif %}
+
+  <main class="responsive">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block fab %}{% endblock %}
+
+  {% for message in messages %}
+    <div class="snackbar active app-snackbar" role="status">
+      <i>{% if message.level_tag == 'error' %}error{% else %}check_circle{% endif %}</i>
+      <span class="max">{{ message }}</span>
+    </div>
+  {% endfor %}
+</body>
+</html>

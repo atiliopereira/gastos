@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Eliminar movimiento{% endblock %}
+{% block heading %}Eliminar movimiento{% endblock %}
+{% block content %}
+<article class="round">
+  <h5>¿Eliminar este movimiento?</h5>
+  <p>{{ object.category }} · {{ object.amount|money:object.currency }} · {{ object.date|date:"SHORT_DATE_FORMAT" }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <nav class="right-align">
+      <a class="button transparent" href="{% url 'finance:transaction_update' object.pk %}">Cancelar</a>
+      <button class="error">Eliminar</button>
+    </nav>
+  </form>
+</article>
+{% endblock %}

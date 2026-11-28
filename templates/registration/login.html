@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Ingresar{% endblock %}
+{% block content %}
+<div class="login">
+  <div class="center-align">
+    <i class="extra primary-text">account_balance_wallet</i>
+    <h4>Gastos</h4>
+    <p>Ingresos y gastos de la casa</p>
+  </div>
+  <form method="post" class="medium-space">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <article class="error-container round">
+        <i>error</i> {{ form.non_field_errors.0 }}
+      </article>
+    {% endif %}
+    {% include "partials/field.html" with field=form.username icon="person" %}
+    {% include "partials/field.html" with field=form.password icon="lock" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="responsive extra">Ingresar</button>
+  </form>
+</div>
+{% endblock %}

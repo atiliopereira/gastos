@@ -1,0 +1,4 @@
+<option value=""></option>
+{% for category in categories %}<option value="{{ category.pk }}"{% if category.pk == selected %} selected{% endif %}>{{ category.name }}</option>
+{% empty %}<option value="">No hay categorías activas</option>
+{% endfor %}
