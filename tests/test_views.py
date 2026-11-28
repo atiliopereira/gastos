@@ -151,6 +151,12 @@ class TestUpdateDelete:
 
 
 class TestList:
+    def test_without_query_string_shows_current_month(self, logged_in, user, expense_category):
+        """Regression: the bottom-bar link has no parameters and used to crash."""
+        response = logged_in.get(reverse("finance:transaction_list"))
+        assert response.status_code == 200
+        assert response.context["active_filters"] == 0
+
     def test_filters_by_month_and_totals(
         self, logged_in, user, other_user, expense_category, income_category
     ):

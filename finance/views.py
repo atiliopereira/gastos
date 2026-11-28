@@ -16,7 +16,7 @@ def home(request):
 
 
 def transaction_list(request):
-    filter_form = TransactionFilterForm(request.GET or None)
+    filter_form = TransactionFilterForm(request.GET)
     filter_form.is_valid()  # all fields optional; invalid values are simply ignored
     month = Month.parse(request.GET.get("month"))
 
