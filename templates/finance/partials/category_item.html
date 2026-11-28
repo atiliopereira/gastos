@@ -1,0 +1,10 @@
+<li>
+  <a href="{% url 'finance:category_update' category.pk %}"{% if not category.is_active %} class="inactive"{% endif %}>
+    <i class="avatar {{ category.kind }}">{% if category.kind == 'income' %}trending_up{% else %}sell{% endif %}</i>
+    <div class="max truncate">
+      <div class="bold truncate">{{ category.name }}</div>
+      <div class="small-text">{% if category.usage %}{{ category.usage }} movimiento{{ category.usage|pluralize }}{% else %}Sin movimientos{% endif %}</div>
+    </div>
+    <i>chevron_right</i>
+  </a>
+</li>

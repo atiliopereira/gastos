@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Eliminar categoría{% endblock %}
+{% block heading %}Eliminar categoría{% endblock %}
+{% block content %}
+<article class="round">
+  <h5>¿Eliminar «{{ object.name }}»?</h5>
+  <form method="post">
+    {% csrf_token %}
+    <nav class="right-align">
+      <a class="button transparent" href="{% url 'finance:category_update' object.pk %}">Cancelar</a>
+      <button class="error">Eliminar</button>
+    </nav>
+  </form>
+</article>
+{% endblock %}

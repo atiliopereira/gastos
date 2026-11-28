@@ -140,3 +140,35 @@ class TransactionFilterForm(forms.Form):
 
     def active_count(self):
         return sum(1 for f in ("person", "kind", "category") if self.cleaned_data.get(f))
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["kind", "name", "is_active"]
+        widgets = {
+            "kind": forms.RadioSelect,
+            "name": forms.TextInput(attrs={"placeholder": " ", "autocomplete": "off"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kind"].choices = Kind.choices
+        self.in_use = bool(self.instance.pk) and self.instance.transactions.exists()
+        if self.in_use:
+            # Existing records must keep a category of their own kind.
+            kind = self.fields["kind"]
+            kind.disabled = True
+            kind.help_text = "No se puede cambiar: la categoría ya tiene movimientos."
+
+    def clean(self):
+        cleaned = super().clean()
+        name, kind = cleaned.get("name"), cleaned.get("kind")
+        if name and kind:
+            duplicates = Category.objects.filter(kind=kind, name__iexact=name.strip())
+            if duplicates.exclude(pk=self.instance.pk).exists():
+                self.add_error("name", "Ya existe una categoría con ese nombre para este tipo.")
+        return cleaned
+
+    def clean_name(self):
+        return " ".join(self.cleaned_data["name"].split())

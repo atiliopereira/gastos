@@ -6,17 +6,13 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.views.decorators.http import require_GET
 from django.views.generic import CreateView, DeleteView, UpdateView
 
-from .forms import TransactionFilterForm, TransactionForm, categories_for
-from .models import BASE_CURRENCY, Kind, Transaction
+from .forms import CategoryForm, TransactionFilterForm, TransactionForm, categories_for
+from .models import BASE_CURRENCY, Category, Kind, Transaction
 from .months import Month
 
 
 def home(request):
     return render(request, "finance/home.html")
-
-
-def category_list(request):
-    return render(request, "finance/category_list.html")
 
 
 def transaction_list(request):
@@ -138,4 +134,74 @@ class TransactionDeleteView(DeleteView):
 
     def form_valid(self, form):
         messages.success(self.request, "Movimiento eliminado.")
+        return super().form_valid(form)
+
+
+# --- Categories -------------------------------------------------------------
+
+
+def category_list(request):
+    kind = request.GET.get("kind")
+    if kind not in Kind.values:
+        kind = Kind.EXPENSE
+    categories = (
+        Category.objects.filter(kind=kind)
+        .annotate(usage=Count("transactions"))
+        .order_by("-is_active", "name")
+    )
+    return render(
+        request,
+        "finance/category_list.html",
+        {
+            "kind": kind,
+            "kinds": [(Kind.EXPENSE, "Gastos"), (Kind.INCOME, "Ingresos")],
+            "active": [c for c in categories if c.is_active],
+            "inactive": [c for c in categories if not c.is_active],
+        },
+    )
+
+
+class CategoryFormMixin:
+    model = Category
+    form_class = CategoryForm
+    template_name = "finance/category_form.html"
+
+    def get_success_url(self):
+        return f"{reverse('finance:category_list')}?kind={self.object.kind}"
+
+
+class CategoryCreateView(CategoryFormMixin, CreateView):
+    def get_initial(self):
+        kind = self.request.GET.get("kind")
+        return {"kind": kind if kind in Kind.values else Kind.EXPENSE}
+
+    def form_valid(self, form):
+        messages.success(self.request, "Categoría creada.")
+        return super().form_valid(form)
+
+
+class CategoryUpdateView(CategoryFormMixin, UpdateView):
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(usage=self.object.transactions.count(), **kwargs)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Cambios guardados.")
+        return super().form_valid(form)
+
+
+class CategoryDeleteView(DeleteView):
+    model = Category
+    template_name = "finance/category_confirm_delete.html"
+
+    def get_success_url(self):
+        return f"{reverse('finance:category_list')}?kind={self.object.kind}"
+
+    def form_valid(self, form):
+        if self.object.transactions.exists():
+            messages.error(
+                self.request,
+                "La categoría tiene movimientos: desactivala en lugar de eliminarla.",
+            )
+            return redirect("finance:category_update", pk=self.object.pk)
+        messages.success(self.request, "Categoría eliminada.")
         return super().form_valid(form)

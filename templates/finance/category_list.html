@@ -2,9 +2,39 @@
 {% block title %}Categorías{% endblock %}
 {% block heading %}Categorías{% endblock %}
 {% block content %}
-<div class="empty-state center-align">
-  <i class="extra">category</i>
-  <h6>Próximamente</h6>
-  <p>Por ahora las categorías se administran desde <a class="link" href="{% url 'admin:finance_category_changelist' %}">el panel de administración</a>.</p>
+<div class="tabs category-tabs">
+  {% for value, label in kinds %}
+    <a href="?kind={{ value }}" class="{% if value == kind %}active{% endif %}">
+      <i>{% if value == 'income' %}trending_up{% else %}trending_down{% endif %}</i>
+      <span>{{ label }}</span>
+    </a>
+  {% endfor %}
 </div>
+
+{% if active %}
+  <ul class="list border tx-list">
+    {% for category in active %}
+      {% include "finance/partials/category_item.html" %}
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty-state center-align">
+    <i class="extra">category</i>
+    <h6>No hay categorías activas</h6>
+    <p>Tocá <b>+</b> para crear una.</p>
+  </div>
+{% endif %}
+
+{% if inactive %}
+  <h6 class="small section-label">Inactivas</h6>
+  <ul class="list border tx-list">
+    {% for category in inactive %}
+      {% include "finance/partials/category_item.html" %}
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}
+
+{% block fab %}
+<a href="{% url 'finance:category_create' %}?kind={{ kind }}" class="button square round extra primary app-fab s" aria-label="Nueva categoría"><i>add</i></a>
 {% endblock %}

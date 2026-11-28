@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Editar categoría{% else %}Nueva categoría{% endif %}{% endblock %}
+{% block app_bar_leading %}
+  <a href="{% url 'finance:category_list' %}?kind={{ object.kind|default:form.initial.kind }}" class="button circle transparent" aria-label="Volver"><i>arrow_back</i></a>
+{% endblock %}
+{% block heading %}{% if object %}Editar categoría{% else %}Nueva categoría{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="tx-form" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}
+    <article class="error-container round"><i>error</i> {{ error }}</article>
+  {% endfor %}
+
+  {% include "partials/kind_toggle.html" with field=form.kind %}
+  {% include "partials/field.html" with field=form.name icon="label" %}
+
+  <label class="switch-row" for="{{ form.is_active.id_for_label }}">
+    <div class="max">
+      <div>Activa</div>
+      <div class="small-text">{{ form.is_active.help_text }}</div>
+    </div>
+    <span class="switch">
+      {{ form.is_active }}
+      <span></span>
+    </span>
+  </label>
+
+  <div class="form-actions">
+    {% if object %}
+      <button type="button" class="border error-text" data-open-dialog="delete-dialog"><i>delete</i><span>Eliminar</span></button>
+    {% endif %}
+    <button type="submit" class="max"><i>check</i><span>Guardar</span></button>
+  </div>
+</form>
+
+{% if object %}
+<dialog id="delete-dialog" class="bottom">
+  {% if usage %}
+    <h5>No se puede eliminar</h5>
+    <p>«{{ object.name }}» tiene {{ usage }} movimiento{{ usage|pluralize }}. Desactivala para que no aparezca más en el formulario; los movimientos existentes la conservan.</p>
+    <nav class="right-align">
+      <button type="button" data-close-dialog>Entendido</button>
+    </nav>
+  {% else %}
+    <h5>¿Eliminar categoría?</h5>
+    <p>«{{ object.name }}» se eliminará definitivamente.</p>
+    <nav class="right-align">
+      <button type="button" class="transparent" data-close-dialog>Cancelar</button>
+      <form method="post" action="{% url 'finance:category_delete' object.pk %}">
+        {% csrf_token %}
+        <button class="error">Eliminar</button>
+      </form>
+    </nav>
+  {% endif %}
+</dialog>
+{% endif %}
+{% endblock %}

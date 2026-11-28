@@ -147,6 +147,14 @@ main.responsive {
 .kind-toggle label.button {
   block-size: 3rem;
 }
+.kind-toggle.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.kind-help {
+  margin-block: -1rem 1rem;
+  color: var(--on-surface-variant);
+}
 nav.group.connected.kind-toggle > label.button[data-kind="income"].active {
   background-color: var(--income-container);
   color: var(--on-income-container);
@@ -175,6 +183,24 @@ nav.group.connected.kind-toggle > label.button[data-kind="expense"].active {
 }
 .tx-form .grid > * > .field {
   margin-block-end: 1.25rem;
+}
+
+/* Categories. */
+.category-tabs {
+  margin-block-end: 0.5rem;
+}
+.section-label {
+  margin-block: 1.25rem 0.25rem;
+  color: var(--on-surface-variant);
+}
+.tx-list > li > a.inactive {
+  opacity: 0.6;
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.5rem 1rem;
 }
 
 /* Login. */

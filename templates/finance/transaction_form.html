@@ -14,16 +14,7 @@
     <article class="error-container round"><i>error</i> {{ error }}</article>
   {% endfor %}
 
-  <nav class="group connected kind-toggle" role="radiogroup" aria-label="Tipo">
-    {% for radio in form.kind %}
-      <label class="button max{% if radio.data.selected %} active{% endif %}" data-kind="{{ radio.data.value }}">
-        {{ radio.tag }}
-        <i>{% if radio.data.value == 'income' %}trending_up{% else %}trending_down{% endif %}</i>
-        <span>{{ radio.choice_label }}</span>
-      </label>
-    {% endfor %}
-  </nav>
-  {% if form.kind.errors %}<p class="error-text">{{ form.kind.errors.0 }}</p>{% endif %}
+  {% include "partials/kind_toggle.html" with field=form.kind %}
 
   <div class="grid">
     <div class="s8 m8 l8">{% include "partials/field.html" with field=form.amount %}</div>

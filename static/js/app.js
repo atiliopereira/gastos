@@ -10,14 +10,6 @@
     const form = root.querySelector(".tx-form");
     if (!form) return;
 
-    // Kind toggle: reflect the checked radio as Material "active" state.
-    const kindLabels = form.querySelectorAll(".kind-toggle label");
-    kindLabels.forEach((label) => {
-      label.querySelector("input").addEventListener("change", () => {
-        kindLabels.forEach((l) => l.classList.toggle("active", l.querySelector("input").checked));
-      });
-    });
-
     // Exchange rate: only for foreign currencies, prefilled with the last used rate.
     const currency = form.querySelector("#id_currency");
     const amount = form.querySelector("#id_amount");
@@ -52,6 +44,15 @@
       updatePreview();
     }
   }
+
+  // Kind toggles: reflect the checked radio as the Material "active" state.
+  document.addEventListener("change", (event) => {
+    const toggle = event.target.closest(".kind-toggle");
+    if (!toggle) return;
+    toggle.querySelectorAll("label").forEach((label) => {
+      label.classList.toggle("active", label.querySelector("input").checked);
+    });
+  });
 
   // Dialogs: <button data-open-dialog="id"> and <button data-close-dialog>.
   document.addEventListener("click", (event) => {

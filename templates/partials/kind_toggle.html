@@ -1,0 +1,11 @@
+{# Material segmented button for an income/expense RadioSelect. Usage: with field=form.kind #}
+<nav class="group connected kind-toggle{% if field.field.disabled %} disabled{% endif %}" role="radiogroup" aria-label="{{ field.label }}">
+  {% for radio in field %}
+    <label class="button max{% if radio.data.selected %} active{% endif %}" data-kind="{{ radio.data.value }}">
+      {{ radio.tag }}
+      <i>{% if radio.data.value == 'income' %}trending_up{% else %}trending_down{% endif %}</i>
+      <span>{{ radio.choice_label }}</span>
+    </label>
+  {% endfor %}
+</nav>
+{% if field.errors %}<p class="error-text">{{ field.errors.0 }}</p>{% elif field.help_text %}<p class="small-text kind-help">{{ field.help_text }}</p>{% endif %}
