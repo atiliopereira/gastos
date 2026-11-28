@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Inicio{% endblock %}
+{% block heading %}Inicio{% endblock %}
+{% block content %}
+{% url 'finance:transaction_list' as list_url %}
+<nav class="month-nav">
+  <a href="{{ prev_url }}" class="button circle transparent" aria-label="Mes anterior"><i>chevron_left</i></a>
+  <h6 class="max center-align">{{ month.label }}</h6>
+  <a href="{{ next_url }}" class="button circle transparent" aria-label="Mes siguiente"><i>chevron_right</i></a>
+</nav>
+
+{# --- Headline figures --------------------------------------------------- #}
+<section class="grid kpis">
+  <article class="s12 kpi hero">
+    <div class="kpi-label">Balance del mes</div>
+    <div class="kpi-value">{{ totals.balance|gs }}</div>
+    {% if totals.savings_rate is not None %}
+      <div class="kpi-note">
+        {% if totals.balance >= 0 %}Ahorraron el {{ totals.savings_rate|pct }} de los ingresos{% else %}Gastaron {{ totals.balance|gs|cut:"-" }} más de lo que ingresaron{% endif %}
+      </div>
+    {% endif %}
+  </article>
+  <article class="s6 kpi">
+    <div class="kpi-label"><span class="swatch income"></span>Ingresos</div>
+    <div class="kpi-value small">{{ totals.income|gs }}</div>
+    {% include "finance/partials/delta.html" with delta=income_delta up_is_good=True %}
+  </article>
+  <article class="s6 kpi">
+    <div class="kpi-label"><span class="swatch expense"></span>Gastos</div>
+    <div class="kpi-value small">{{ totals.expense|gs }}</div>
+    {% include "finance/partials/delta.html" with delta=expense_delta up_is_good=False %}
+  </article>
+</section>
+
+{# --- Who spends more, relative to their income ----------------------- #}
+<h6 class="section-title">¿Quién gasta más?</h6>
+<p class="section-subtitle">Gastos de cada uno como porcentaje de sus propios ingresos.</p>
+<article class="meter-list">
+  {% for p in people %}
+    <div class="meter-row">
+      <div class="meter-head">
+        <span class="person-dot" style="--dot: var(--person-{{ p.color }})"></span>
+        <span class="max bold">{{ p.person.first_name|default:p.person.username }}</span>
+        {% if p.spend_ratio is not None %}
+          <span class="bold">{{ p.spend_ratio|pct }}</span>
+        {% else %}
+          <span class="muted">—</span>
+        {% endif %}
+      </div>
+      {% if p.spend_ratio is not None %}
+        <div class="meter{% if p.spend_ratio > 100 %} critical{% elif p.spend_ratio >= 80 %} warning{% endif %}"
+             role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.spend_ratio|floatformat:'0u' }}"
+             aria-label="Gastos de {{ p.person.first_name|default:p.person.username }}: {{ p.spend_ratio|pct }} de sus ingresos">
+          <span style="width: {% if p.spend_ratio > 100 %}100{% else %}{{ p.spend_ratio|floatformat:'2u' }}{% endif %}%"></span>
+        </div>
+        <div class="meter-note">
+          {% if p.spend_ratio > 100 %}<i class="tiny">warning</i> Gastó más de lo que ingresó · {% endif %}
+          Gastó {{ p.expense|gs }} de {{ p.income|gs }}
+        </div>
+      {% else %}
+        <div class="meter empty"><span></span></div>
+        <div class="meter-note">
+          {% if p.expense %}Sin ingresos cargados · gastó {{ p.expense|gs }}{% else %}Sin movimientos este mes{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</article>
+
+{# --- Expenses by category, split by person ----------------------------- #}
+<h6 class="section-title">Gastos por categoría</h6>
+{% if categories %}
+  <div class="legend" aria-hidden="true">
+    {% for p in people %}
+      <span><span class="swatch" style="--swatch: var(--person-{{ p.color }})"></span>{{ p.person.first_name|default:p.person.username }}</span>
+    {% endfor %}
+  </div>
+  <article class="category-bars">
+    <ul class="list">
+      {% for cat in categories %}
+        <li>
+          <a href="{{ list_url }}?month={{ month }}&amp;kind=expense&amp;category={{ cat.category_id }}">
+            <div class="max">
+              <div class="cat-head">
+                <span class="max bold truncate">{{ cat.name }}</span>
+                <span class="bold">{{ cat.total|gs }}</span>
+                <span class="muted share">{{ cat.share|pct }}</span>
+              </div>
+              <div class="stack" style="width: {{ cat.width|floatformat:'2u' }}%"
+                   role="img" aria-label="{{ cat.name }}: {% for p, amount, share in cat.parts %}{{ p.person.first_name|default:p.person.username }} {{ amount|gs }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+                {% for p, amount, share in cat.parts %}
+                  <span style="flex-grow: {{ share|floatformat:'4u' }}; --seg: var(--person-{{ p.color }})"
+                        title="{{ p.person.first_name|default:p.person.username }}: {{ amount|gs }}"></span>
+                {% endfor %}
+              </div>
+              <div class="cat-parts">
+                {% for p, amount, share in cat.parts %}
+                  <span><span class="person-dot" style="--dot: var(--person-{{ p.color }})"></span>{{ p.person.first_name|default:p.person.username }} {{ amount|gs }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </article>
+{% else %}
+  <article class="empty-card center-align">
+    <p>No hay gastos cargados en {{ month.label|lower }}.</p>
+  </article>
+{% endif %}
+
+{# --- Last 12 months ---------------------------------------------------- #}
+<h6 class="section-title">Últimos 12 meses</h6>
+<div class="legend" aria-hidden="true">
+  <span><span class="swatch" style="--swatch: var(--viz-income)"></span>Ingresos</span>
+  <span><span class="swatch" style="--swatch: var(--viz-expense)"></span>Gastos</span>
+</div>
+<article class="trend">
+  <div class="trend-plot">
+    <div class="trend-grid" aria-hidden="true">
+      {% for tick in axis_ticks %}<div><span>{{ tick|gs_compact }}</span></div>{% endfor %}
+    </div>
+    <div class="trend-columns">
+      {% for point in trend %}
+        <button type="button" class="trend-month{% if point.month == month %} selected{% endif %}"
+                data-label="{{ point.month.label }}"
+                data-income="{{ point.income|gs }}" data-expense="{{ point.expense|gs }}" data-balance="{{ point.balance|gs }}"
+                aria-label="{{ point.month.label }}: ingresos {{ point.income|gs }}, gastos {{ point.expense|gs }}">
+          <span class="bars">
+            <span class="bar income" style="height: {{ point.income_height|floatformat:'2u' }}%"></span>
+            <span class="bar expense" style="height: {{ point.expense_height|floatformat:'2u' }}%"></span>
+          </span>
+          <span class="tick">{{ point.month.label|slice:":3" }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="trend-readout" aria-live="polite">
+    <div class="bold" data-readout="label">{{ totals.month.label }}</div>
+    <div class="readout-values">
+      <span><span class="line-key" style="--key: var(--viz-income)"></span><b data-readout="income">{{ totals.income|gs }}</b> ingresos</span>
+      <span><span class="line-key" style="--key: var(--viz-expense)"></span><b data-readout="expense">{{ totals.expense|gs }}</b> gastos</span>
+    </div>
+  </div>
+  <details class="trend-table">
+    <summary>Ver tabla</summary>
+    <table class="stripes">
+      <thead><tr><th>Mes</th><th class="right-align">Ingresos</th><th class="right-align">Gastos</th><th class="right-align">Balance</th></tr></thead>
+      <tbody>
+        {% for point in trend reversed %}
+          <tr><td>{{ point.month.label }}</td><td class="right-align">{{ point.income|gs }}</td><td class="right-align">{{ point.expense|gs }}</td><td class="right-align">{{ point.balance|gs }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</article>
+{% endblock %}
+
+{% block fab %}
+<a href="{% url 'finance:transaction_create' %}" class="button square round extra primary app-fab s" aria-label="Nuevo movimiento"><i>add</i></a>
+{% endblock %}

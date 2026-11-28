@@ -65,6 +65,24 @@
     if (closer) closer.closest("dialog")?.close();
   });
 
+  // Dashboard trend: tapping/hovering a month shows its values in the readout.
+  function setupTrend(root) {
+    const readout = root.querySelector(".trend-readout");
+    if (!readout) return;
+    const months = root.querySelectorAll(".trend-month");
+    const show = (button) => {
+      months.forEach((m) => m.classList.toggle("selected", m === button));
+      for (const key of ["label", "income", "expense"]) {
+        readout.querySelector(`[data-readout="${key}"]`).textContent = button.dataset[key];
+      }
+    };
+    months.forEach((button) => {
+      button.addEventListener("click", () => show(button));
+      button.addEventListener("focus", () => show(button));
+      button.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && show(button));
+    });
+  }
+
   // Snackbars disappear after a few seconds.
   function hideSnackbars() {
     document.querySelectorAll(".app-snackbar.active").forEach((el) => {
@@ -74,6 +92,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     setupTransactionForm(document);
+    setupTrend(document);
     hideSnackbars();
   });
 })();

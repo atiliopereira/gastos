@@ -216,3 +216,403 @@ nav.group.connected.kind-toggle > label.button[data-kind="expense"].active {
   inline-size: 3.5rem;
   block-size: 3.5rem;
 }
+
+/* ---------------------------------------------------------------------------
+   Dashboard. Chart colors come from the validated dataviz palette:
+   persons use categorical slots in fixed order (blue, orange, …);
+   the trend uses violet (income) vs red (expense), which stays distinguishable
+   under color-vision deficiencies (green/red does not).
+   ------------------------------------------------------------------------- */
+:root {
+  --person-1: #2a78d6;
+  --person-2: #eb6834;
+  --person-3: #1baf7a;
+  --person-4: #eda100;
+  --person-5: #e87ba4;
+  --person-6: #008300;
+  --person-7: #6250d6;
+  --person-8: #e34948;
+  --viz-income: #6250d6;
+  --viz-expense: #e34948;
+  --viz-grid: #e1e0d9;
+  --viz-baseline: #c3c2b7;
+  --viz-muted: #6f6e69;
+  --status-good: #006300;
+  --status-warning: #fab219;
+  --status-critical: #d03b3b;
+}
+body.dark {
+  --person-1: #3987e5;
+  --person-2: #d95926;
+  --person-3: #199e70;
+  --person-4: #c98500;
+  --person-5: #d55181;
+  --person-6: #0ca30c;
+  --person-7: #9085e9;
+  --person-8: #e66767;
+  --viz-income: #9085e9;
+  --viz-expense: #e66767;
+  --viz-grid: #2c2c2a;
+  --viz-baseline: #383835;
+  --viz-muted: #a3a29b;
+  --status-good: #0ca30c;
+  --status-critical: #e66767;
+}
+
+.muted {
+  color: var(--viz-muted);
+}
+.section-title {
+  margin-block: 1.75rem 0.25rem;
+}
+.section-subtitle {
+  margin-block: 0 0.75rem;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+.dashboard article,
+.kpis > article,
+.meter-list,
+.category-bars,
+.trend {
+  margin: 0;
+  border-radius: 1rem;
+  background-color: var(--surface-container-low);
+  box-shadow: none;
+}
+
+/* Headline figures. */
+.kpi {
+  padding: 1rem;
+  min-inline-size: 0;
+}
+.kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-block: 0.25rem;
+  white-space: nowrap;
+}
+.kpi-value.small {
+  font-size: 1.15rem;
+}
+.kpi-note,
+.kpi-delta {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+.kpi-delta {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.kpi-delta.good {
+  color: var(--status-good);
+}
+.kpi-delta.bad {
+  color: var(--status-critical);
+}
+i.tiny {
+  font-size: 1rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* Swatches, dots and legend (identity is never color alone: names sit beside). */
+.swatch {
+  display: inline-block;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 0.1875rem;
+  background-color: var(--swatch);
+}
+.swatch.income {
+  --swatch: var(--viz-income);
+}
+.swatch.expense {
+  --swatch: var(--viz-expense);
+}
+.person-dot {
+  display: inline-block;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background-color: var(--dot);
+  flex: none;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-block: 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+.legend > span,
+.cat-parts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Who spends more: meter list. */
+.meter-list {
+  padding: 0.5rem 1rem;
+}
+.meter-row {
+  padding-block: 0.75rem;
+}
+.meter-row + .meter-row {
+  border-block-start: 1px solid var(--outline-variant);
+}
+.meter-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.meter {
+  block-size: 0.5rem;
+  margin-block: 0.5rem 0.375rem;
+  border-radius: 0.25rem;
+  background-color: var(--primary-container);
+  overflow: hidden;
+}
+.meter > span {
+  display: block;
+  block-size: 100%;
+  border-radius: 0.25rem;
+  background-color: var(--primary);
+}
+.meter.warning > span {
+  background-color: var(--status-warning);
+}
+.meter.critical > span {
+  background-color: var(--status-critical);
+}
+.meter.empty {
+  background-color: var(--surface-container-highest);
+}
+.meter-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+
+/* Expenses by category: ranked horizontal bars, stacked by person. */
+.category-bars {
+  padding-block: 0.25rem;
+  overflow: hidden;
+}
+.category-bars .list > li > a:only-child {
+  padding-block: 0.75rem;
+  white-space: normal;
+}
+.cat-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.cat-head .share {
+  inline-size: 2.75rem;
+  text-align: end;
+  font-size: 0.8rem;
+}
+.stack {
+  display: flex;
+  gap: 2px;
+  block-size: 0.75rem;
+  min-inline-size: 0.5rem;
+  margin-block: 0.5rem 0.375rem;
+}
+.stack > span {
+  flex-basis: 0;
+  min-inline-size: 2px;
+  background-color: var(--seg);
+}
+.stack > span:first-child {
+  border-start-start-radius: 0.25rem;
+  border-end-start-radius: 0.25rem;
+}
+.stack > span:last-child {
+  border-start-end-radius: 0.25rem;
+  border-end-end-radius: 0.25rem;
+}
+.cat-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+.empty-card {
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background-color: var(--surface-container-low);
+  color: var(--on-surface-variant);
+}
+
+/* Last 12 months: grouped columns with a tap/hover readout. */
+.trend {
+  padding: 1rem;
+}
+.trend-plot {
+  position: relative;
+  block-size: 10rem;
+  margin-block-end: 1.5rem;
+  padding-inline-start: 2.5rem;
+}
+.trend-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.trend-grid > div {
+  position: relative;
+  border-block-start: 1px solid var(--viz-grid);
+  block-size: 0;
+}
+.trend-grid > div:last-child {
+  border-color: var(--viz-baseline);
+}
+.trend-grid span {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: -0.5rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  color: var(--viz-muted);
+  font-variant-numeric: tabular-nums;
+}
+.trend-columns {
+  position: relative;
+  display: flex;
+  block-size: 100%;
+  margin-inline-start: 0.25rem;
+}
+.trend-month {
+  all: unset;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  block-size: 100%;
+  cursor: pointer;
+  border-radius: 0.25rem;
+}
+.trend-month:hover,
+.trend-month.selected {
+  background-color: color-mix(in srgb, var(--on-surface) 6%, transparent);
+}
+.trend-month:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.trend-month .bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  inline-size: 100%;
+  justify-content: center;
+}
+.trend-month .bar {
+  inline-size: min(40%, 0.75rem);
+  min-block-size: 0;
+  border-start-start-radius: 0.25rem;
+  border-start-end-radius: 0.25rem;
+}
+.trend-month .bar.income {
+  background-color: var(--viz-income);
+}
+.trend-month .bar.expense {
+  background-color: var(--viz-expense);
+}
+.trend-month .tick {
+  position: absolute;
+  inset-block-end: -1.25rem;
+  font-size: 0.6875rem;
+  color: var(--viz-muted);
+}
+.trend-month.selected .tick {
+  color: var(--on-surface);
+  font-weight: 600;
+}
+.trend-readout {
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--outline-variant);
+}
+.readout-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+.readout-values b {
+  color: var(--on-surface);
+}
+.line-key {
+  display: inline-block;
+  inline-size: 0.75rem;
+  block-size: 2px;
+  margin-inline-end: 0.375rem;
+  vertical-align: middle;
+  background-color: var(--key);
+}
+.trend-table {
+  margin-block-start: 0.75rem;
+  font-size: 0.875rem;
+}
+.trend-table summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+.trend-table table td,
+.trend-table table th {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Dashboard fixes: plain flex growth inside custom rows, square dividers,
+   neutral meter (the fill carries severity, not identity), calmer titles. */
+.meter-head > .max,
+.cat-head > .max {
+  flex: 1;
+  min-inline-size: 0;
+}
+.meter-row,
+.trend-readout {
+  border-radius: 0;
+}
+.meter {
+  background-color: var(--surface-container-highest);
+}
+.meter > span {
+  background-color: var(--on-surface-variant);
+}
+h6.section-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.meter.empty > span {
+  display: none;
+}
+.empty-card {
+  box-shadow: none;
+  margin: 0;
+}
+.trend-grid span {
+  inset-block-start: -1.0625rem;
+}

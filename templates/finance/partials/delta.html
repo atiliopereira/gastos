@@ -1,0 +1,11 @@
+{% load money %}{% if delta is not None %}
+  {% if delta > 0 %}
+    <div class="kpi-delta {% if up_is_good %}good{% else %}bad{% endif %}"><i class="tiny">arrow_upward</i>{{ delta|pct }} vs. {{ previous.month.name|lower }}</div>
+  {% elif delta < 0 %}
+    <div class="kpi-delta {% if up_is_good %}bad{% else %}good{% endif %}"><i class="tiny">arrow_downward</i>{{ delta|pct|cut:"-" }} vs. {{ previous.month.name|lower }}</div>
+  {% else %}
+    <div class="kpi-delta"><i class="tiny">arrow_forward</i>Igual que {{ previous.month.name|lower }}</div>
+  {% endif %}
+{% else %}
+  <div class="kpi-delta muted">Sin datos de {{ previous.month.name|lower }}</div>
+{% endif %}

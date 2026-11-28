@@ -51,6 +51,10 @@ class Month:
         return Month(self.year - (self.month == 1), (self.month - 2) % 12 + 1)
 
     @property
+    def name(self):
+        return MONTH_NAMES[self.month - 1]
+
+    @property
     def label(self):
         return f"{MONTH_NAMES[self.month - 1]} {self.year}"
 

@@ -6,13 +6,24 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.views.decorators.http import require_GET
 from django.views.generic import CreateView, DeleteView, UpdateView
 
+from .dashboard import build_dashboard
 from .forms import CategoryForm, TransactionFilterForm, TransactionForm, categories_for
 from .models import BASE_CURRENCY, Category, Kind, Transaction
 from .months import Month
 
 
 def home(request):
-    return render(request, "finance/home.html")
+    month = Month.parse(request.GET.get("month"))
+    return render(
+        request,
+        "finance/dashboard.html",
+        {
+            "month": month,
+            "prev_url": f"?month={month.previous()}",
+            "next_url": f"?month={month.next()}",
+            **build_dashboard(month),
+        },
+    )
 
 
 def transaction_list(request):
