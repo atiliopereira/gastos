@@ -94,6 +94,15 @@ FORMAT_MODULE_PATH = ["config.formats"]
 STATIC_URL = "static/"
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = env.path("STATIC_ROOT", default=BASE_DIR / "staticfiles")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Production (DEBUG=False) behind nginx with HTTPS.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_COOKIES = env.bool("SECURE_COOKIES", default=True)  # False only while on plain HTTP
+    SESSION_COOKIE_SECURE = SECURE_COOKIES
+    CSRF_COOKIE_SECURE = SECURE_COOKIES
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SESSION_COOKIE_AGE = 60 * 60 * 24 * 60  # stay logged in on the phone for 60 days

@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "django>=6.1,<6.2",
     "django-environ>=0.14",
+    "gunicorn>=27.0.1",
 ]
 
 [tool.uv]
