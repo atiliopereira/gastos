@@ -3,15 +3,18 @@ App para controlar los gastos de la casa.
 
 ## Desarrollo
 
+Requiere [uv](https://docs.astral.sh/uv/).
+
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+uv sync                       # crea .venv e instala dependencias (incluye dev)
 cp .env.example .env          # y generar un SECRET_KEY
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py createsuperuser
-.venv/bin/python manage.py runserver
+uv run manage.py migrate
+uv run manage.py seed_categories
+uv run manage.py createsuperuser
+uv run manage.py runserver
 ```
 
-- Tests: `.venv/bin/pytest`
-- Lint/formato: `.venv/bin/ruff check . && .venv/bin/ruff format .`
+- Tests: `uv run pytest`
+- Lint/formato: `uv run ruff check . && uv run ruff format .`
+- Agregar dependencias: `uv add <paquete>` (o `uv add --dev <paquete>`)
 - Base de datos: SQLite por defecto; definir `DATABASE_URL` para usar Postgres.
