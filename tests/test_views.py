@@ -206,3 +206,10 @@ def test_edit_form_shows_plain_decimals(logged_in, user, expense_category):
     form = logged_in.get(reverse("finance:transaction_update", args=[tx.pk])).context["form"]
     assert form["amount"].value() == "35.5"
     assert form["exchange_rate"].value() == "7310"
+
+
+def test_pages_link_web_app_manifest(client):
+    """The login page (first page on a phone) must offer the home-screen install."""
+    text = client.get(reverse("login")).text
+    assert 'rel="manifest"' in text
+    assert 'rel="apple-touch-icon"' in text

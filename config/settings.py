@@ -4,6 +4,7 @@ Configuration comes from environment variables (optionally via a `.env` file
 in the project root). See `.env.example` for the available options.
 """
 
+import mimetypes
 from pathlib import Path
 
 import environ
@@ -91,6 +92,7 @@ USE_THOUSAND_SEPARATOR = True
 FORMAT_MODULE_PATH = ["config.formats"]
 
 STATIC_URL = "static/"
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
